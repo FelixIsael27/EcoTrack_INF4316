@@ -307,4 +307,54 @@
             </Grid>
         </Border>
     </DataTemplate>
+    <!-- ===================== Eliminar y Editar ===================== -->
+    <Style x:Key="BotonPeligro" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="Transparent" />
+        <Setter Property="TextColor"
+                Value="{AppThemeBinding Light={StaticResource Alerta}, Dark={StaticResource AlertaClara}}" />
+        <Setter Property="BorderColor"
+                Value="{AppThemeBinding Light={StaticResource Alerta}, Dark={StaticResource AlertaClara}}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="FontSize" Value="{StaticResource TxCuerpo}" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="HeightRequest" Value="48" />
+    </Style>
+
+    <!-- Fila del listado: tocarla abre el formulario en modo edición; el botón elimina la fila -->
+    <DataTemplate x:Key="RegistroEditableTemplate" x:DataType="helpers:RegistroVista">
+        <Border Style="{StaticResource Fila}">
+            <Border.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding EditarCommand}" />
+            </Border.GestureRecognizers>
+            <Grid ColumnDefinitions="4,Auto,*,Auto,Auto">
+                <BoxView Grid.Column="0" Color="{Binding ColorCategoria}" />
+                <Image Grid.Column="1"
+                       Source="{Binding Icono}"
+                       HeightRequest="26"
+                       WidthRequest="26"
+                       Margin="14,0,0,0"
+                       VerticalOptions="Center" />
+                <VerticalStackLayout Grid.Column="2" Spacing="3" Padding="14,14" VerticalOptions="Center">
+                    <Label Text="{Binding Titulo}" FontAttributes="Bold" LineBreakMode="TailTruncation" />
+                    <Label Text="{Binding Subtitulo}" Style="{StaticResource Apoyo}" LineBreakMode="TailTruncation" />
+                </VerticalStackLayout>
+                <Label Grid.Column="3"
+                       Text="{Binding Impacto}"
+                       TextColor="{StaticResource Hoja}"
+                       FontAttributes="Bold"
+                       VerticalOptions="Center" />
+                <ImageButton Grid.Column="4"
+                             Source="eliminar.png"
+                             Command="{Binding EliminarCommand}"
+                             WidthRequest="40"
+                             HeightRequest="40"
+                             Padding="10"
+                             Margin="4,0,8,0"
+                             BackgroundColor="Transparent"
+                             VerticalOptions="Center"
+                             SemanticProperties.Description="Eliminar registro" />
+            </Grid>
+        </Border>
+    </DataTemplate>
 </ResourceDictionary>
