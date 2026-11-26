@@ -2,12 +2,26 @@
 using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Windows.Input;
 
 namespace EcoTrack.Helpers
 {
-    public record RegistroVista(string Titulo, string Subtitulo, string Impacto, string Icono, Color ColorCategoria)
+    /// <summary>
+    /// Lo que se muestra de un registro en una fila de la lista (ya formateado).
+    /// Las filas del listado además traen sus acciones: tocar para editar y eliminar.
+    /// </summary>
+    public record RegistroVista(
+        Guid Id,
+        string Titulo,
+        string Subtitulo,
+        string Impacto,
+        string Icono,
+        Color ColorCategoria,
+        ICommand? EditarCommand = null,
+        ICommand? EliminarCommand = null)
     {
         public static RegistroVista Desde(RegistroEco r) => new(
+            Id: r.Id,
             Titulo: r.Descripcion,
             Subtitulo: $"{Formato.FechaRelativa(r.Fecha)} · {Formato.Numero(r.Cantidad)} {r.Unidad} · {r.Tipo}"
                        + (string.IsNullOrEmpty(r.FotoPath) ? "" : " · con foto"),

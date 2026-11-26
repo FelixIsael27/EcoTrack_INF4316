@@ -13,5 +13,13 @@ namespace EcoTrack.Services
 
             await pagina.DisplayAlertAsync(titulo, mensaje, aceptar);
         }
+
+        public async Task<bool> ConfirmarAsync(string titulo, string mensaje, string aceptar = "Aceptar", string cancelar = "Cancelar")
+        {
+            if (Shell.Current is not { } pagina)
+                return false;
+
+            return await pagina.DisplayAlertAsync(titulo, mensaje, aceptar, cancelar);
+        }
     }
 }

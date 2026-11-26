@@ -53,4 +53,7 @@ public static class Rutas
     public const string Inicio = "//inicio";
     public const string Actividades = "//actividades";
     public const string Formulario = "formulario";
+
+    /// <summary>Ruta del formulario en modo edición: lleva el Id del registro.</summary>
+    public static string FormularioEditar(Guid id) => $"{Formulario}?id={id}";
 }
