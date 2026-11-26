@@ -69,8 +69,6 @@
                 </HorizontalStackLayout>
             </ScrollView>
         </VerticalStackLayout>
-        
-        <!-- Finalización de la unidad V -->
 
         <!-- Historial: una fila por registro creado -->
         <CollectionView x:Name="ListaCollection"
