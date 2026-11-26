@@ -6,14 +6,16 @@ using System.Text;
 
 namespace EcoTrack.ViewsModels
 {
-    /// <summary>Formulario de la entidad ConsumoAgua.</summary>
+    /// <summary>Formulario de la entidad ConsumoAgua (crear y editar).</summary>
     public class AguaViewModel : FormularioViewModelBase
     {
-        public AguaViewModel(IRegistroService registros, IDialogService dialogos)
-            : base(registros, dialogos) { }
+        public AguaViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion)
+            : base(registros, dialogos, navegacion) { }
 
         public override CategoriaEco Categoria => CategoriaEco.Agua;
         public override string NombreCategoria => "Agua";
+        public override string TituloNuevo => "Nuevo ahorro de agua";
+        public override string TituloEdicion => "Editar ahorro de agua";
         public override string EtiquetaTipo => "Acción *";
         public override string EtiquetaCantidad => "Agua ahorrada (litros) *";
         public override string EjemploDescripcion => "Ducha de 4 minutos";
@@ -37,5 +39,12 @@ namespace EcoTrack.ViewsModels
 
         protected override RegistroEco CrearRegistro(string tipo, double cantidad) =>
             new ConsumoAgua { Accion = tipo, Litros = cantidad };
+
+        protected override void ActualizarRegistro(RegistroEco registro, string tipo, double cantidad)
+        {
+            var agua = (ConsumoAgua)registro;
+            agua.Accion = tipo;
+            agua.Litros = cantidad;
+        }
     }
 }

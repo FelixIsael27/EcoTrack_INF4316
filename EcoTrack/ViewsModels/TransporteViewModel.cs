@@ -6,14 +6,16 @@ using System.Text;
 
 namespace EcoTrack.ViewsModels
 {
-    /// <summary>Formulario de la entidad ActividadTransporte.</summary>
+    /// <summary>Formulario de la entidad ActividadTransporte (crear y editar).</summary>
     public class TransporteViewModel : FormularioViewModelBase
     {
-        public TransporteViewModel(IRegistroService registros, IDialogService dialogos)
-            : base(registros, dialogos) { }
+        public TransporteViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion)
+            : base(registros, dialogos, navegacion) { }
 
         public override CategoriaEco Categoria => CategoriaEco.Transporte;
         public override string NombreCategoria => "Transporte";
+        public override string TituloNuevo => "Nuevo viaje";
+        public override string TituloEdicion => "Editar viaje";
         public override string EtiquetaTipo => "Medio de transporte *";
         public override string EtiquetaCantidad => "Distancia recorrida (km) *";
         public override string EjemploDescripcion => "Ir al trabajo en bicicleta";
@@ -37,5 +39,12 @@ namespace EcoTrack.ViewsModels
 
         protected override RegistroEco CrearRegistro(string tipo, double cantidad) =>
             new ActividadTransporte { Medio = tipo, DistanciaKm = cantidad };
+
+        protected override void ActualizarRegistro(RegistroEco registro, string tipo, double cantidad)
+        {
+            var transporte = (ActividadTransporte)registro;
+            transporte.Medio = tipo;
+            transporte.DistanciaKm = cantidad;
+        }
     }
 }

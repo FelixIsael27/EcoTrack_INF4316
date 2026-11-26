@@ -12,28 +12,40 @@ using System.Text;
 namespace EcoTrack.ViewsModels
 {
     /// <summary>
-    /// Lógica común de los formularios: campos, validación por campo, errores inline,
-    /// vista previa del ahorro y guardado. Cada entidad hereda de aquí y define solo lo suyo.
+    /// Lógica común para los formularios: campos, validación por campo, errores inline,
+    /// vista previa del ahorro, y los dos modos: crear un registro nuevo o editar uno existente.
+    /// Cada entidad hereda de aquí y define solo lo suyo.
     /// </summary>
     public abstract partial class FormularioViewModelBase : ObservableObject
     {
         private readonly IRegistroService _registros;
         private readonly IDialogService _dialogos;
+        private readonly INavegacionService _navegacion;
 
         // Los errores solo se muestran después del primer intento de guardar;
         // a partir de ahí cada campo se vuelve a validar mientras se edita.
         private bool _intentoGuardar;
 
-        protected FormularioViewModelBase(IRegistroService registros, IDialogService dialogos)
+        // MODO DUAL: si tiene un registro, el formulario está en modo "editar existente";
+        // si es null, está en modo "crear nuevo".
+        private RegistroEco? _registroEnEdicion;
+
+        protected FormularioViewModelBase(
+            IRegistroService registros,
+            IDialogService dialogos,
+            INavegacionService navegacion)
         {
             _registros = registros;
             _dialogos = dialogos;
+            _navegacion = navegacion;
         }
 
         // ───────────── Lo que define cada entidad ─────────────
 
         public abstract CategoriaEco Categoria { get; }
         public abstract string NombreCategoria { get; }
+        public abstract string TituloNuevo { get; }
+        public abstract string TituloEdicion { get; }
         public abstract string EtiquetaTipo { get; }
         public abstract string EtiquetaCantidad { get; }
         public abstract string EjemploDescripcion { get; }
@@ -42,10 +54,50 @@ namespace EcoTrack.ViewsModels
         protected abstract string MensajeTipoObligatorio { get; }
         protected abstract string? ValidarCantidad(string? texto);
         protected abstract RegistroEco CrearRegistro(string tipo, double cantidad);
+        protected abstract void ActualizarRegistro(RegistroEco registro, string tipo, double cantidad);
 
         public string PlaceholderDescripcion => $"Ej.: {EjemploDescripcion}";
         public DateTime FechaMinima => DateTime.Today.AddYears(-1);
         public DateTime FechaMaxima => DateTime.Today;
+
+        // ───────────── Modo: crear nuevo o editar existente ─────────────
+
+        public bool EsEdicion => _registroEnEdicion is not null;
+        public bool EsNuevo => !EsEdicion;
+        public string TituloFormulario => EsEdicion ? TituloEdicion : TituloNuevo;
+        public string TextoGuardar => EsEdicion ? "Guardar cambios" : "Guardar actividad";
+
+        private void NotificarModo()
+        {
+            OnPropertyChanged(nameof(EsEdicion));
+            OnPropertyChanged(nameof(EsNuevo));
+            OnPropertyChanged(nameof(TituloFormulario));
+            OnPropertyChanged(nameof(TextoGuardar));
+        }
+
+        /// <summary>Pasa a modo edición y carga en los campos los datos del registro.</summary>
+        public void CargarParaEdicion(RegistroEco registro)
+        {
+            Limpiar();   // parte de un formulario vacío
+            _registroEnEdicion = registro;
+
+            Descripcion = registro.Descripcion;
+            Tipo = registro.Tipo;
+            Cantidad = Formato.Numero(registro.Cantidad);
+            Fecha = registro.Fecha;
+            Nota = registro.Nota ?? string.Empty;
+
+            var imagen = CrearImagen(registro.FotoPath);
+            FotoPath = imagen is null ? null : registro.FotoPath;
+            FotoSource = imagen;
+
+            NotificarModo();
+        }
+
+        private static ImageSource? CrearImagen(string? ruta) =>
+            !string.IsNullOrEmpty(ruta) && File.Exists(ruta)
+                ? ImageSource.FromStream(() => File.OpenRead(ruta))
+                : null;
 
         // ───────────── Campos del formulario ─────────────
 
@@ -235,7 +287,7 @@ namespace EcoTrack.ViewsModels
             ErrorFoto = string.Empty;
         }
 
-        // ───────────── Guardar y limpiar ─────────────
+        // ───────────── Guardar (crea o actualiza según el modo) ─────────────
 
         [RelayCommand]
         private async Task GuardarAsync()
@@ -246,13 +298,25 @@ namespace EcoTrack.ViewsModels
                 return;
 
             TryNumero(Cantidad, out var cantidad);
+            var tipo = Tipo!;
 
-            var registro = CrearRegistro(Tipo!, cantidad);
-            registro.Descripcion = Descripcion.Trim();
-            registro.Fecha = Fecha!.Value.Date;
-            registro.Nota = string.IsNullOrWhiteSpace(Nota) ? null : Nota.Trim();
-            registro.FotoPath = FotoPath;
+            if (_registroEnEdicion is { } existente)
+            {
+                // MODO EDITAR: se modifica el registro existente y se vuelve a la lista
+                ActualizarRegistro(existente, tipo, cantidad);
+                AplicarDatosComunes(existente);
+                _registros.Actualizar(existente);
 
+                await _dialogos.MostrarAlertaAsync("¡Cambios guardados!",
+                    $"«{existente.Descripcion}» se actualizó en {NombreCategoria}. " +
+                    $"Ahora evita ≈ {Formato.Co2(existente.CO2EvitadoKg)} kg de CO₂.");
+                await _navegacion.VolverAsync();
+                return;
+            }
+
+            // MODO CREAR: se crea la entidad nueva, se limpia el formulario y se queda aquí
+            var registro = CrearRegistro(tipo, cantidad);
+            AplicarDatosComunes(registro);
             _registros.Agregar(registro);
 
             var mensaje = $"«{registro.Descripcion}» se registró en {NombreCategoria}. " +
@@ -262,10 +326,42 @@ namespace EcoTrack.ViewsModels
             await _dialogos.MostrarAlertaAsync("¡Actividad guardada!", mensaje);
         }
 
-        /// <summary>Deja el formulario como nuevo: sin datos y sin errores.</summary>
+        private void AplicarDatosComunes(RegistroEco registro)
+        {
+            registro.Descripcion = Descripcion.Trim();
+            registro.Fecha = Fecha!.Value.Date;
+            registro.Nota = string.IsNullOrWhiteSpace(Nota) ? null : Nota.Trim();
+            registro.FotoPath = FotoPath;
+        }
+
+        // ───────────── Eliminar (solo en modo edición) ─────────────
+
+        [RelayCommand]
+        private async Task EliminarAsync()
+        {
+            if (_registroEnEdicion is not { } registro)
+                return;
+
+            var confirmado = await _dialogos.ConfirmarAsync(
+                "Eliminar actividad",
+                $"¿Seguro que quieres eliminar «{registro.Descripcion}»? Esta acción no se puede deshacer.",
+                "Eliminar",
+                "Cancelar");
+
+            if (!confirmado)
+                return;
+
+            _registros.Eliminar(registro.Id);
+            await _navegacion.VolverAsync();
+        }
+
+        // ───────────── Limpiar ─────────────
+
+        /// <summary>Deja el formulario como nuevo: sin datos, sin errores y en modo "crear nuevo".</summary>
         public void Limpiar()
         {
             _intentoGuardar = false;
+            _registroEnEdicion = null;
 
             Descripcion = string.Empty;
             Tipo = null;
@@ -276,6 +372,7 @@ namespace EcoTrack.ViewsModels
 
             LimpiarErrores();
             AhorroTexto = "— kg CO₂";
+            NotificarModo();
         }
 
         /// <summary>Al cambiar de categoría se conserva lo que es igual en todas.</summary>

@@ -6,14 +6,16 @@ using System.Text;
 
 namespace EcoTrack.ViewsModels
 {
-    /// <summary>Formulario de la entidad RegistroReciclaje.</summary>
+    /// <summary>Formulario de la entidad RegistroReciclaje (crear y editar).</summary>
     public class ReciclajeViewModel : FormularioViewModelBase
     {
-        public ReciclajeViewModel(IRegistroService registros, IDialogService dialogos)
-            : base(registros, dialogos) { }
+        public ReciclajeViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion)
+            : base(registros, dialogos, navegacion) { }
 
         public override CategoriaEco Categoria => CategoriaEco.Residuos;
         public override string NombreCategoria => "Residuos";
+        public override string TituloNuevo => "Nuevo reciclaje";
+        public override string TituloEdicion => "Editar reciclaje";
         public override string EtiquetaTipo => "Material *";
         public override string EtiquetaCantidad => "Peso reciclado (kg) *";
         public override string EjemploDescripcion => "Separé plásticos y cartón";
@@ -37,5 +39,12 @@ namespace EcoTrack.ViewsModels
 
         protected override RegistroEco CrearRegistro(string tipo, double cantidad) =>
             new RegistroReciclaje { Material = tipo, PesoKg = cantidad };
+
+        protected override void ActualizarRegistro(RegistroEco registro, string tipo, double cantidad)
+        {
+            var reciclaje = (RegistroReciclaje)registro;
+            reciclaje.Material = tipo;
+            reciclaje.PesoKg = cantidad;
+        }
     }
 }
