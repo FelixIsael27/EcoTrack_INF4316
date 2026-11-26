@@ -4,7 +4,7 @@
              xmlns:vm="clr-namespace:EcoTrack.ViewsModels"
              x:Class="EcoTrack.Views.ActivityFormPage"
              x:DataType="vm:ActivityFormViewModel"
-             Title="Nueva Actividad"
+             Title="{Binding Actual.TituloFormulario}"
              Shell.NavBarIsVisible="False"
              Shell.FlyoutBehavior="Disabled">
 
@@ -15,7 +15,7 @@
               Padding="{OnIdiom Phone='20,52,20,12', Tablet='40,56,40,14', Desktop='40,48,40,14'}"
               ColumnDefinitions="*,Auto">
             <VerticalStackLayout Grid.Column="0" Spacing="2">
-                <Label Text="Nueva actividad" Style="{StaticResource Display}" />
+                <Label Text="{Binding Actual.TituloFormulario}" Style="{StaticResource Display}" />
                 <Label Text="Los campos con * son obligatorios." Style="{StaticResource Apoyo}" />
             </VerticalStackLayout>
             <Button Grid.Column="1"
@@ -31,7 +31,7 @@
                                  MaximumWidthRequest="680">
 
                 <!-- Categoría: elige cuál de los 4 formularios se muestra -->
-                <VerticalStackLayout Spacing="6">
+                <VerticalStackLayout Spacing="6" IsVisible="{Binding Actual.EsNuevo}">
                     <Label Text="Categoría *" Style="{StaticResource Etiqueta}" />
                     <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto" ColumnSpacing="10" RowSpacing="10">
 
@@ -229,23 +229,29 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <!-- Acciones -->
+        <!-- Acciones: en modo edición aparece también «Eliminar» -->
         <Border Grid.Row="2"
                 BackgroundColor="{AppThemeBinding Light={StaticResource Papel}, Dark={StaticResource PapelOscuro}}"
                 Stroke="Transparent"
                 StrokeThickness="0"
                 Padding="{OnIdiom Phone='20,8,20,16', Tablet='40,10,40,20', Desktop='40,10,40,20'}">
-            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10" MaximumWidthRequest="680">
-                <Button Grid.Column="0"
-                        Text="Cerrar"
-                        Style="{StaticResource BotonSecundario}"
-                        WidthRequest="120"
-                        Command="{Binding CerrarCommand}" />
-                <Button Grid.Column="1"
-                        Text="Guardar actividad"
-                        Style="{StaticResource BotonPrimario}"
-                        Command="{Binding Actual.GuardarCommand}" />
-            </Grid>
+            <VerticalStackLayout Spacing="10" MaximumWidthRequest="680">
+                <Button Text="Eliminar"
+                        Style="{StaticResource BotonPeligro}"
+                        IsVisible="{Binding Actual.EsEdicion}"
+                        Command="{Binding Actual.EliminarCommand}" />
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                    <Button Grid.Column="0"
+                            Text="Cerrar"
+                            Style="{StaticResource BotonSecundario}"
+                            WidthRequest="120"
+                            Command="{Binding CerrarCommand}" />
+                    <Button Grid.Column="1"
+                            Text="{Binding Actual.TextoGuardar}"
+                            Style="{StaticResource BotonPrimario}"
+                            Command="{Binding Actual.GuardarCommand}" />
+                </Grid>
+            </VerticalStackLayout>
         </Border>
     </Grid>
 </ContentPage>

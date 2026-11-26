@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.Input;
 using EcoTrack.Helpers;
 using EcoTrack.Models;
 using EcoTrack.Services;
@@ -7,15 +8,17 @@ namespace EcoTrack.Views;
 public partial class ActivitiesPage : ContentPage
 {
     private readonly IRegistroService _registros;
+    private readonly IDialogService _dialogos;
     private readonly Dictionary<string, Border> _chips;
 
     private string _filtro = "Todas";
     private string _texto = string.Empty;
 
-    public ActivitiesPage(IRegistroService registros)
+    public ActivitiesPage(IRegistroService registros, IDialogService dialogos)
     {
         InitializeComponent();
         _registros = registros;
+        _dialogos = dialogos;
 
         _chips = new Dictionary<string, Border>
         {
@@ -26,7 +29,7 @@ public partial class ActivitiesPage : ContentPage
             ["Agua"] = ChipAgua
         };
 
-        // Si se agrega un registro, la lista se actualiza sola.
+        // Si se agrega, edita o elimina un registro, la lista se actualiza sola.
         _registros.RegistrosCambiaron += Refrescar;
         Refrescar();
     }
@@ -59,7 +62,7 @@ public partial class ActivitiesPage : ContentPage
         if (texto.Length > 0)
             datos = datos.Where(r => r.Descripcion.Contains(texto, StringComparison.OrdinalIgnoreCase));
 
-        ListaCollection.ItemsSource = datos.Select(RegistroVista.Desde).ToList();
+        ListaCollection.ItemsSource = datos.Select(CrearFila).ToList();
 
         // Resumen y mensaje de lista vacía
         var hayDatos = todos.Count > 0;
@@ -71,6 +74,31 @@ public partial class ActivitiesPage : ContentPage
         VacioDetalle.Text = hayDatos
             ? "Prueba con otra categoría o con otra palabra."
             : "Cuando registres una, aparecerá aquí.";
+    }
+
+    /// <summary>Convierte un registro en una fila y le da sus dos acciones: editar y eliminar.</summary>
+    private RegistroVista CrearFila(RegistroEco registro) =>
+        RegistroVista.Desde(registro) with
+        {
+            EditarCommand = new AsyncRelayCommand(() => EditarAsync(registro.Id)),
+            EliminarCommand = new AsyncRelayCommand(() => EliminarAsync(registro))
+        };
+
+    // Tocar la fila: abre el formulario en modo edición con el Id del registro
+    private Task EditarAsync(Guid id) =>
+        Shell.Current.GoToAsync(Rutas.FormularioEditar(id));
+
+    // Botón de la fila: pide confirmación y elimina
+    private async Task EliminarAsync(RegistroEco registro)
+    {
+        var confirmado = await _dialogos.ConfirmarAsync(
+            "Eliminar actividad",
+            $"¿Seguro que quieres eliminar «{registro.Descripcion}»? Esta acción no se puede deshacer.",
+            "Eliminar",
+            "Cancelar");
+
+        if (confirmado)
+            _registros.Eliminar(registro.Id);   // el evento RegistrosCambiaron refresca la lista
     }
 
     private void AlElegirFiltro(object? sender, TappedEventArgs e)
