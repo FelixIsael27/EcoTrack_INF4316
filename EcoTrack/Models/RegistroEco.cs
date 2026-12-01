@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using SQLite;
 
 namespace EcoTrack.Models
 {
@@ -14,23 +15,40 @@ namespace EcoTrack.Models
     }
 
     /// <summary>
-    /// Clase base de todos los registros. Guarda lo que comparten las cuatro entidades
-    /// y obliga a cada una a decir su categoría, su cantidad, su unidad y su CO₂ (Dioxido de Carbono) evitado.
+    /// Clase base de las cuatro entidades. Sus propiedades públicas se convierten en columnas
+    /// de la tabla de cada entidad; las propiedades marcadas con [Ignore] solo se calculan, no se guardan.
     /// </summary>
     public abstract class RegistroEco
     {
-        public Guid Id { get; } = Guid.NewGuid();
-        public DateTime CreadoEn { get; } = DateTime.Now;
+        [PrimaryKey, AutoIncrement]
+        public int Id { get; set; }
 
+        /// <summary>Dueño del registro: cada usuario ve solo lo suyo.</summary>
+        [Indexed]
+        public int UsuarioId { get; set; }
+
+        public DateTime CreadoEn { get; set; } = DateTime.Now;
         public string Descripcion { get; set; } = string.Empty;
         public DateTime Fecha { get; set; } = DateTime.Today;
         public string? Nota { get; set; }
         public string? FotoPath { get; set; }
 
-        public abstract CategoriaEco Categoria { get; }
-        public abstract string Tipo { get; }
-        public abstract double Cantidad { get; }
-        public abstract string Unidad { get; }
-        public abstract double CO2EvitadoKg { get; }
+        /// <summary>
+        /// Campo único: usuario + fecha + descripción. Impide registrar dos veces la misma
+        /// actividad el mismo día (en la misma categoría).
+        /// </summary>
+        [Unique]
+        public string ClaveUnica { get; set; } = string.Empty;
+
+        public void ActualizarClaveUnica() =>
+            ClaveUnica = $"{UsuarioId}|{Fecha:yyyyMMdd}|{Descripcion.Trim().ToLowerInvariant()}";
+
+        // ───── Propiedades calculadas: no se guardan en la base de datos ─────
+
+        [Ignore] public abstract CategoriaEco Categoria { get; }
+        [Ignore] public abstract string Tipo { get; }
+        [Ignore] public abstract double Cantidad { get; }
+        [Ignore] public abstract string Unidad { get; }
+        [Ignore] public abstract double CO2EvitadoKg { get; }
     }
 }

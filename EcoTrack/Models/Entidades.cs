@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using SQLite;
 
 namespace EcoTrack.Models
 {
-    /// <summary>Entidad 1: Viaje hecho en un medio de transporte limpio.</summary>
+    /// <summary>Entidad 1: viaje hecho en un medio de transporte limpio.</summary>
+    [Table("ActividadesTransporte")]
     public class ActividadTransporte : RegistroEco
     {
         public string Medio { get; set; } = string.Empty;
@@ -17,7 +19,8 @@ namespace EcoTrack.Models
         public override double CO2EvitadoKg => FactoresEmision.CO2(Categoria, Medio, DistanciaKm);
     }
 
-    /// <summary>Entidad 2: Ahorro de energía eléctrica.</summary>
+    /// <summary>Entidad 2: ahorro de energía eléctrica.</summary>
+    [Table("ConsumosElectricos")]
     public class ConsumoElectrico : RegistroEco
     {
         public string TipoAhorro { get; set; } = string.Empty;
@@ -30,7 +33,8 @@ namespace EcoTrack.Models
         public override double CO2EvitadoKg => FactoresEmision.CO2(Categoria, TipoAhorro, EnergiaKwh);
     }
 
-    /// <summary>Entidad 3: Material reciclado o compostado.</summary>
+    /// <summary>Entidad 3: material reciclado o compostado.</summary>
+    [Table("RegistrosReciclaje")]
     public class RegistroReciclaje : RegistroEco
     {
         public string Material { get; set; } = string.Empty;
@@ -43,7 +47,8 @@ namespace EcoTrack.Models
         public override double CO2EvitadoKg => FactoresEmision.CO2(Categoria, Material, PesoKg);
     }
 
-    /// <summary>Entidad 4: Ahorro de agua.</summary>
+    /// <summary>Entidad 4: ahorro de agua.</summary>
+    [Table("ConsumosAgua")]
     public class ConsumoAgua : RegistroEco
     {
         public string Accion { get; set; } = string.Empty;
