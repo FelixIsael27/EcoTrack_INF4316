@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EcoTrack.ViewModels"
+             x:Class="EcoTrack.Views.RegistroUsuarioPage"
+             x:DataType="vm:RegistroUsuarioViewModel"
+             Title="Crear Cuenta"
+             Shell.NavBarIsVisible="False"
+             Shell.FlyoutBehavior="Disabled">
+    
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Cabecera -->
+        <Grid Grid.Row="0"
+              Padding="{OnIdiom Phone='20,52,20,12', Tablet='40,56,40,14', Desktop='40,48,40,14'}"
+              ColumnDefinitions="*,Auto">
+            <VerticalStackLayout Grid.Column="0" Spacing="2">
+                <Label Text="Crear cuenta" Style="{StaticResource Display}" />
+                <Label Text="Tus registros se guardan en este dispositivo, separados por cuenta."
+                       Style="{StaticResource Apoyo}" />
+            </VerticalStackLayout>
+            <Button Grid.Column="1"
+                    Text="Volver"
+                    Style="{StaticResource BotonTexto}"
+                    VerticalOptions="Start"
+                    Command="{Binding VolverCommand}" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="{OnIdiom Phone='20,8,20,20', Tablet='40,10,40,24', Desktop='40,10,40,24'}"
+                                 Spacing="20"
+                                 MaximumWidthRequest="520">
+
+                <VerticalStackLayout>
+                    <Label Text="Nombre *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding Nombre}" Placeholder="Tu nombre" />
+                    </Border>
+                    <Label Text="{Binding ErrorNombre}"
+                           IsVisible="{Binding TieneErrorNombre}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Correo *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding Correo}"
+                               Placeholder="nombre@correo.com"
+                               Keyboard="Email" />
+                    </Border>
+                    <Label Text="{Binding ErrorCorreo}"
+                           IsVisible="{Binding TieneErrorCorreo}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Contraseña *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding Clave}"
+                               Placeholder="Mínimo 8 caracteres, con letras y números"
+                               IsPassword="{Binding OcultarClaves}" />
+                    </Border>
+                    <Label Text="{Binding ErrorClave}"
+                           IsVisible="{Binding TieneErrorClave}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Repite la contraseña *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding ConfirmarClave}"
+                               Placeholder="Escríbela otra vez"
+                               IsPassword="{Binding OcultarClaves}" />
+                    </Border>
+                    <Label Text="{Binding ErrorConfirmar}"
+                           IsVisible="{Binding TieneErrorConfirmar}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <Button Text="{Binding TextoMostrar}"
+                        Style="{StaticResource BotonTexto}"
+                        HorizontalOptions="Start"
+                        Command="{Binding AlternarClavesCommand}" />
+
+                <Label Text="{Binding ErrorGeneral}"
+                       IsVisible="{Binding TieneErrorGeneral}"
+                       Style="{StaticResource MensajeError}" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Acción principal -->
+        <Border Grid.Row="2"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Papel}, Dark={StaticResource PapelOscuro}}"
+                Stroke="Transparent"
+                StrokeThickness="0"
+                Padding="{OnIdiom Phone='20,8,20,16', Tablet='40,10,40,20', Desktop='40,10,40,20'}">
+            <Button Text="Crear cuenta"
+                    Style="{StaticResource BotonPrimario}"
+                    MaximumWidthRequest="520"
+                    Command="{Binding CrearCuentaCommand}" />
+        </Border>
+    </Grid>
+</ContentPage>

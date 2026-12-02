@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EcoTrack.ViewModels"
+             x:Class="EcoTrack.Views.PerfilPage"
+             x:DataType="vm:PerfilViewModel"
+             Title="Mi perfil">
+    
+    <ScrollView>
+        <VerticalStackLayout Padding="{OnIdiom Phone='20,52,20,28', Tablet='40,56,40,32', Desktop='40,48,40,32'}"
+                             Spacing="22"
+                             MaximumWidthRequest="680">
+
+            <!-- Cabecera -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <ImageButton Grid.Column="0"
+                             Source="menu.png"
+                             WidthRequest="40"
+                             HeightRequest="40"
+                             Padding="8"
+                             BackgroundColor="Transparent"
+                             VerticalOptions="Start"
+                             SemanticProperties.Description="Abrir menú"
+                             Clicked="AlAbrirMenu" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label Text="Mi perfil" Style="{StaticResource Display}" />
+                    <Label Text="{Binding Correo}" Style="{StaticResource Apoyo}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Resumen de la cuenta -->
+            <Border Style="{StaticResource Panel}" Padding="18">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="{Binding ResumenTexto}"
+                           TextColor="{StaticResource Blanco}"
+                           FontAttributes="Bold"
+                           FontSize="{StaticResource TxSubtitulo}" />
+                    <Label Text="{Binding MiembroDesde}" Style="{StaticResource ApoyoClaro}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Datos y meta -->
+            <VerticalStackLayout Spacing="18">
+                <Label Text="Tus datos y tu meta" Style="{StaticResource Titulo}" />
+
+                <VerticalStackLayout>
+                    <Label Text="Nombre *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding Nombre}" />
+                    </Border>
+                    <Label Text="{Binding ErrorNombre}"
+                           IsVisible="{Binding TieneErrorNombre}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Meta semanal de CO₂ (kg) *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding MetaTexto}" Keyboard="Numeric" Placeholder="5" />
+                    </Border>
+                    <Label Text="Es la cantidad de CO₂ que quieres evitar cada semana."
+                           Style="{StaticResource Apoyo}"
+                           Margin="2,6,0,0" />
+                    <Label Text="{Binding ErrorMeta}"
+                           IsVisible="{Binding TieneErrorMeta}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <Button Text="Guardar cambios"
+                        Style="{StaticResource BotonPrimario}"
+                        Command="{Binding GuardarPerfilCommand}" />
+            </VerticalStackLayout>
+
+            <BoxView Style="{StaticResource Separador}" />
+
+            <!-- Cambiar contraseña -->
+            <VerticalStackLayout Spacing="18">
+                <Label Text="Cambiar contraseña" Style="{StaticResource Titulo}" />
+
+                <VerticalStackLayout>
+                    <Label Text="Contraseña actual *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding ClaveActual}" IsPassword="True" />
+                    </Border>
+                    <Label Text="{Binding ErrorClaveActual}"
+                           IsVisible="{Binding TieneErrorClaveActual}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Contraseña nueva *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding ClaveNueva}" IsPassword="True" Placeholder="Mínimo 8 caracteres, con letras y números" />
+                    </Border>
+                    <Label Text="{Binding ErrorClaveNueva}"
+                           IsVisible="{Binding TieneErrorClaveNueva}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout>
+                    <Label Text="Repite la contraseña nueva *" Style="{StaticResource Etiqueta}" />
+                    <Border Style="{StaticResource Campo}">
+                        <Entry Text="{Binding ConfirmarClave}" IsPassword="True" />
+                    </Border>
+                    <Label Text="{Binding ErrorConfirmar}"
+                           IsVisible="{Binding TieneErrorConfirmar}"
+                           Style="{StaticResource MensajeError}" />
+                </VerticalStackLayout>
+
+                <Button Text="Cambiar contraseña"
+                        Style="{StaticResource BotonSecundario}"
+                        Command="{Binding CambiarClaveCommand}" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

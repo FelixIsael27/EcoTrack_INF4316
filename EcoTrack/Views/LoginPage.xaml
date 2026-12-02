@@ -83,6 +83,11 @@
                             HorizontalOptions="End"
                             Clicked="AlOlvideClave" />
 
+                    <HorizontalStackLayout Spacing="8">
+                        <CheckBox x:Name="RecordarCheck" IsChecked="True" Color="{StaticResource Hoja}" VerticalOptions="Center" />
+                        <Label Text="Mantener la sesión iniciada" Style="{StaticResource Apoyo}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+
                     <!-- Mensaje de error del login (oculto hasta que haga falta) -->
                     <Label x:Name="ErrorLabel"
                            Style="{StaticResource MensajeError}"

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:EcoTrack.ViewModels"
+             xmlns:helpers="clr-namespace:EcoTrack.Helpers"
+             x:Class="EcoTrack.Views.EstadisticasPage"
+             x:DataType="vm:EstadisticasViewModel"
+             Title="Estadísticas">
+    
+    <ScrollView>
+        <VerticalStackLayout Padding="{OnIdiom Phone='20,52,20,28', Tablet='40,56,40,32', Desktop='40,48,40,32'}"
+                             Spacing="22"
+                             MaximumWidthRequest="820">
+
+            <!-- Cabecera -->
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <ImageButton Grid.Column="0"
+                             Source="menu.png"
+                             WidthRequest="40"
+                             HeightRequest="40"
+                             Padding="8"
+                             BackgroundColor="Transparent"
+                             VerticalOptions="Start"
+                             SemanticProperties.Description="Abrir menú"
+                             Clicked="AlAbrirMenu" />
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label Text="Estadísticas" Style="{StaticResource Display}" />
+                    <Label Text="{Binding SubtituloTexto}" Style="{StaticResource Apoyo}" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Período -->
+            <HorizontalStackLayout Spacing="8">
+                <Border Style="{StaticResource ChipFiltro}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CambiarPeriodoCommand}" CommandParameter="Semana" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding EsSemana}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Hoja}" />
+                            <Setter Property="Stroke" Value="{StaticResource Hoja}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="7 días" Style="{StaticResource ChipTexto}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding EsSemana}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Blanco}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+
+                <Border Style="{StaticResource ChipFiltro}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CambiarPeriodoCommand}" CommandParameter="Mes" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding EsMes}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Hoja}" />
+                            <Setter Property="Stroke" Value="{StaticResource Hoja}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="30 días" Style="{StaticResource ChipTexto}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding EsMes}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Blanco}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+
+                <Border Style="{StaticResource ChipFiltro}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Command="{Binding CambiarPeriodoCommand}" CommandParameter="Todo" />
+                    </Border.GestureRecognizers>
+                    <Border.Triggers>
+                        <DataTrigger TargetType="Border" Binding="{Binding EsTodo}" Value="True">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Hoja}" />
+                            <Setter Property="Stroke" Value="{StaticResource Hoja}" />
+                        </DataTrigger>
+                    </Border.Triggers>
+                    <Label Text="Todo" Style="{StaticResource ChipTexto}">
+                        <Label.Triggers>
+                            <DataTrigger TargetType="Label" Binding="{Binding EsTodo}" Value="True">
+                                <Setter Property="TextColor" Value="{StaticResource Blanco}" />
+                                <Setter Property="FontAttributes" Value="Bold" />
+                            </DataTrigger>
+                        </Label.Triggers>
+                    </Label>
+                </Border>
+            </HorizontalStackLayout>
+
+            <!-- Total del período -->
+            <Border Style="{StaticResource Panel}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="CO₂ evitado" Style="{StaticResource ApoyoClaro}" />
+                    <HorizontalStackLayout Spacing="8">
+                        <Label Text="{Binding TotalTexto}" Style="{StaticResource Cifra}" />
+                        <Label Text="kg CO₂"
+                               TextColor="{StaticResource Lima}"
+                               FontAttributes="Bold"
+                               VerticalOptions="End"
+                               Margin="0,0,0,6" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding VariacionTexto}" TextColor="#A9C3B4" FontSize="{StaticResource TxApoyo}" />
+                    <Label Text="{Binding RegistrosTexto}" TextColor="#A9C3B4" FontSize="{StaticResource TxApoyo}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="Aún no hay actividades en este período. Registra una y vuelve aquí."
+                   IsVisible="{Binding SinDatos}"
+                   Style="{StaticResource Apoyo}" />
+
+            <!-- Evolución -->
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HayDatos}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Evolución" Style="{StaticResource Subtitulo}" />
+                    <GraphicsView x:Name="GraficoView" HeightRequest="170" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Por categoría -->
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HayDatos}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Por categoría" Style="{StaticResource Subtitulo}" />
+                    <VerticalStackLayout Spacing="14" BindableLayout.ItemsSource="{Binding Categorias}">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="helpers:BarraCategoria">
+                                <VerticalStackLayout Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+                                        <Label Text="{Binding Nombre}" FontAttributes="Bold" />
+                                        <Label Grid.Column="1" Text="{Binding Kg, StringFormat='{0:0.##} kg'}" Style="{StaticResource Apoyo}" />
+                                        <Label Grid.Column="2" Text="{Binding Porcentaje, StringFormat='{0:P0}'}" FontAttributes="Bold" WidthRequest="48" HorizontalTextAlignment="End" />
+                                    </Grid>
+                                    <ProgressBar Progress="{Binding Porcentaje}" ProgressColor="{Binding Color}" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Datos clave -->
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HayDatos}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Datos clave" Style="{StaticResource Subtitulo}" />
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Promedio por día con actividad" Style="{StaticResource Apoyo}" />
+                        <Label Grid.Column="1" Text="{Binding PromedioTexto}" FontAttributes="Bold" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="Tu mejor día" Style="{StaticResource Apoyo}" />
+                        <Label Grid.Column="1" Text="{Binding MejorDiaTexto}" FontAttributes="Bold" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Equivalencias -->
+            <Border Style="{StaticResource Tarjeta}" IsVisible="{Binding HayDatos}">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="Tu impacto equivale a..." Style="{StaticResource Subtitulo}" />
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Text="🚗" FontSize="22" />
+                        <Label Grid.Column="1" Text="sin conducir un auto de gasolina" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="{Binding KmAutoTexto}" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Text="🌳" FontSize="22" />
+                        <Label Grid.Column="1" Text="de CO₂ que absorbe un árbol" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="{Binding ArbolTexto}" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Label Text="📱" FontSize="22" />
+                        <Label Grid.Column="1" Text="de lo que emite cargar un celular" VerticalOptions="Center" />
+                        <Label Grid.Column="2" Text="{Binding CelularTexto}" FontAttributes="Bold" VerticalOptions="Center" />
+                    </Grid>
+                    <Label Text="Equivalencias aproximadas, calculadas con valores de referencia."
+                           Style="{StaticResource Apoyo}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
