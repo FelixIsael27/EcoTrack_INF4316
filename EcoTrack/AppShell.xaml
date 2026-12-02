@@ -18,7 +18,8 @@
             <Image Source="marca.png" HeightRequest="40" WidthRequest="40" />
             <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
                 <Label Text="EcoTrack" FontSize="22" FontAttributes="Bold" TextColor="{StaticResource Blanco}" />
-                <Label Text="Tu huella, bajo control" FontSize="13" TextColor="#A9C3B4" />
+                <Label x:Name="NombreFlyoutLabel" Text="Tu huella, bajo control" FontSize="14" TextColor="#E3F0E8" />
+                <Label x:Name="CorreoFlyoutLabel" IsVisible="False" FontSize="12" TextColor="#A9C3B4" />
             </VerticalStackLayout>
         </Grid>
     </Shell.FlyoutHeader>
@@ -74,6 +75,24 @@
                   Icon="tab_historial.png"
                   Shell.NavBarIsVisible="False"
                   ContentTemplate="{DataTemplate views:ActivitiesPage}" />
+
+    <ShellContent Route="estadisticas"
+                  Title="Estadísticas"
+                  Icon="tab_estadisticas.png"
+                  Shell.NavBarIsVisible="False"
+                  ContentTemplate="{DataTemplate views:EstadisticasPage}" />
+
+    <ShellContent Route="logros"
+                  Title="Logros"
+                  Icon="tab_logros.png"
+                  Shell.NavBarIsVisible="False"
+                  ContentTemplate="{DataTemplate views:LogrosPage}" />
+
+    <ShellContent Route="perfil"
+                  Title="Mi perfil"
+                  Icon="tab_perfil.png"
+                  Shell.NavBarIsVisible="False"
+                  ContentTemplate="{DataTemplate views:PerfilPage}" />
 
     <!-- 4) Formulario (se abre encima) y cierre de sesión -->
     <MenuItem Text="Registrar actividad"

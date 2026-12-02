@@ -15,6 +15,17 @@ namespace EcoTrack
 
             // El formulario se abre sobre la pantalla actual, no vive en el menú.
             Routing.RegisterRoute(Rutas.Formulario, typeof(ActivityFormPage));
+            Routing.RegisterRoute(Rutas.Registro, typeof(RegistroUsuarioPage));
+        }
+
+        /// <summary>Muestra en la cabecera del menú lateral el nombre y el correo de quien tiene la sesión iniciada.</summary>
+        public void ActualizarCabecera()
+        {
+            var usuario = _auth.UsuarioActual;
+
+            NombreFlyoutLabel.Text = usuario?.Nombre ?? "Tu huella, bajo control";
+            CorreoFlyoutLabel.Text = usuario?.Correo ?? string.Empty;
+            CorreoFlyoutLabel.IsVisible = usuario is not null;
         }
 
         private async void AlRegistrar(object? sender, EventArgs e)
