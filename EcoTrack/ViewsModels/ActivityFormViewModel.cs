@@ -55,24 +55,36 @@ namespace EcoTrack.ViewsModels
         public bool EsResiduos => Categoria == CategoriaEco.Residuos;
         public bool EsAgua => Categoria == CategoriaEco.Agua;
 
-        /// <summary>Shell llama a este método cuando la ruta trae parámetros: formulario?id=...</summary>
+        /// <summary>Shell llama a este método cuando la ruta trae parámetros: formulario?categoria=...id=...</summary>
         public void ApplyQueryAttributes(IDictionary<string, object> query)
         {
-            if (query.TryGetValue("id", out var valor)
-                && Guid.TryParse(valor?.ToString(), out var id)
-                && _registros.ObtenerPorId(id) is { } registro)
+            if (query.TryGetValue("categoria", out var c)
+                && Enum.TryParse<CategoriaEco>(c?.ToString(), out var categoria)
+                && query.TryGetValue("id", out var i)
+                && int.TryParse(i?.ToString(), out var id))
             {
-                Editar(registro);
+                _ = CargarParaEdicionAsync(categoria, id);
             }
         }
 
-        private void Editar(RegistroEco registro)
+        private async Task CargarParaEdicionAsync(CategoriaEco categoria, int id)
         {
-            var formulario = _formularios[registro.Categoria];
+            try
+            {
+                var registro = await _registros.ObtenerPorIdAsync(categoria, id);
+                if (registro is null)
+                    return;
 
-            Categoria = registro.Categoria;
-            Actual = formulario;                      // primero se muestra el formulario de su categoría...
-            formulario.CargarParaEdicion(registro);   // ...y después se cargan los datos del registro
+                var formulario = _formularios[categoria];
+
+                Categoria = categoria;
+                Actual = formulario;                      // primero se muestra el formulario de su categoría...
+                formulario.CargarParaEdicion(registro);   // ...y después se cargan los datos del registro
+            }
+            catch (Exception)
+            {
+                // Si no se puede leer el registro, la pantalla queda como un formulario nuevo
+            }
         }
 
         [RelayCommand]

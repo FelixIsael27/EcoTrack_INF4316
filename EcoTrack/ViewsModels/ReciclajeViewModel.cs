@@ -9,8 +9,8 @@ namespace EcoTrack.ViewsModels
     /// <summary>Formulario de la entidad RegistroReciclaje (crear y editar).</summary>
     public class ReciclajeViewModel : FormularioViewModelBase
     {
-        public ReciclajeViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion)
-            : base(registros, dialogos, navegacion) { }
+        public ReciclajeViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion, ILogroService logros)
+            : base(registros, dialogos, navegacion, logros) { }
 
         public override CategoriaEco Categoria => CategoriaEco.Residuos;
         public override string NombreCategoria => "Residuos";

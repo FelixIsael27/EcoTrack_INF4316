@@ -9,8 +9,8 @@ namespace EcoTrack.ViewsModels
     /// <summary>Formulario de la entidad ConsumoElectrico (crear y editar).</summary>
     public class EnergiaViewModel : FormularioViewModelBase
     {
-        public EnergiaViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion)
-            : base(registros, dialogos, navegacion) { }
+        public EnergiaViewModel(IRegistroService registros, IDialogService dialogos, INavegacionService navegacion, ILogroService logros)
+            : base(registros, dialogos, navegacion, logros) { }
 
         public override CategoriaEco Categoria => CategoriaEco.Energia;
         public override string NombreCategoria => "Energía";

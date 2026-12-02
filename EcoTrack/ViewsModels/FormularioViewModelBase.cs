@@ -21,6 +21,7 @@ namespace EcoTrack.ViewsModels
         private readonly IRegistroService _registros;
         private readonly IDialogService _dialogos;
         private readonly INavegacionService _navegacion;
+        private readonly ILogroService _logros;
 
         // Los errores solo se muestran después del primer intento de guardar;
         // a partir de ahí cada campo se vuelve a validar mientras se edita.
@@ -33,11 +34,13 @@ namespace EcoTrack.ViewsModels
         protected FormularioViewModelBase(
             IRegistroService registros,
             IDialogService dialogos,
-            INavegacionService navegacion)
+            INavegacionService navegacion,
+            ILogroService logros)
         {
             _registros = registros;
             _dialogos = dialogos;
             _navegacion = navegacion;
+            _logros = logros;
         }
 
         // ───────────── Lo que define cada entidad ─────────────
@@ -209,7 +212,10 @@ namespace EcoTrack.ViewsModels
 
         partial void OnFechaChanged(DateTime? value)
         {
-            if (_intentoGuardar) ErrorFecha = ValidarFecha(value) ?? string.Empty;
+            if (!_intentoGuardar) return;
+
+            ErrorFecha = ValidarFecha(value) ?? string.Empty;
+            ErrorDescripcion = ValidarDescripcion(Descripcion) ?? string.Empty;   // limpia un aviso de duplicado
         }
 
         partial void OnNotaChanged(string value)
@@ -300,31 +306,53 @@ namespace EcoTrack.ViewsModels
             TryNumero(Cantidad, out var cantidad);
             var tipo = Tipo!;
 
-            if (_registroEnEdicion is { } existente)
+            try
             {
-                // MODO EDITAR: se modifica el registro existente y se vuelve a la lista
-                ActualizarRegistro(existente, tipo, cantidad);
-                AplicarDatosComunes(existente);
-                _registros.Actualizar(existente);
+                if (_registroEnEdicion is { } existente)
+                {
+                    // MODO EDITAR: se modifica el registro existente y se vuelve a la lista
+                    ActualizarRegistro(existente, tipo, cantidad);
+                    AplicarDatosComunes(existente);
+                    await _registros.ActualizarAsync(existente);
 
-                await _dialogos.MostrarAlertaAsync("¡Cambios guardados!",
-                    $"«{existente.Descripcion}» se actualizó en {NombreCategoria}. " +
-                    $"Ahora evita ≈ {Formato.Co2(existente.CO2EvitadoKg)} kg de CO₂.");
-                await _navegacion.VolverAsync();
-                return;
+                    var logrosEdicion = await _logros.EvaluarAsync();
+                    await _dialogos.MostrarAlertaAsync("¡Cambios guardados!",
+                        $"«{existente.Descripcion}» se actualizó en {NombreCategoria}. " +
+                        $"Ahora evita ≈ {Formato.Co2(existente.CO2EvitadoKg)} kg de CO₂." +
+                        TextoLogros(logrosEdicion));
+                    await _navegacion.VolverAsync();
+                    return;
+                }
+
+                // MODO CREAR: se crea la entidad nueva, se limpia el formulario y se queda aquí
+                var registro = CrearRegistro(tipo, cantidad);
+                AplicarDatosComunes(registro);
+                await _registros.AgregarAsync(registro);
+
+                var logros = await _logros.EvaluarAsync();
+                var mensaje = $"«{registro.Descripcion}» se registró en {NombreCategoria}. " +
+                              $"Evitaste ≈ {Formato.Co2(registro.CO2EvitadoKg)} kg de CO₂." +
+                              TextoLogros(logros);
+
+                Limpiar();
+                await _dialogos.MostrarAlertaAsync("¡Actividad guardada!", mensaje);
             }
-
-            // MODO CREAR: se crea la entidad nueva, se limpia el formulario y se queda aquí
-            var registro = CrearRegistro(tipo, cantidad);
-            AplicarDatosComunes(registro);
-            _registros.Agregar(registro);
-
-            var mensaje = $"«{registro.Descripcion}» se registró en {NombreCategoria}. " +
-                          $"Evitaste ≈ {Formato.Co2(registro.CO2EvitadoKg)} kg de CO₂.";
-
-            Limpiar();
-            await _dialogos.MostrarAlertaAsync("¡Actividad guardada!", mensaje);
+            catch (ValorDuplicadoException ex)
+            {
+                // La base de datos rechazó un valor repetido en el campo único:
+                // el aviso se muestra inline, debajo del campo, no en un popup.
+                ErrorDescripcion = ex.Message;
+            }
+            catch (Exception)
+            {
+                ErrorDescripcion = "No se pudo guardar. Inténtalo de nuevo.";
+            }
         }
+
+        private static string TextoLogros(IReadOnlyList<DefinicionLogro> logros) =>
+            logros.Count == 0
+                ? string.Empty
+                : "\n\n🏅 ¡Logro desbloqueado! " + string.Join(", ", logros.Select(l => $"{l.Icono} {l.Titulo}"));
 
         private void AplicarDatosComunes(RegistroEco registro)
         {
@@ -351,8 +379,15 @@ namespace EcoTrack.ViewsModels
             if (!confirmado)
                 return;
 
-            _registros.Eliminar(registro.Id);
-            await _navegacion.VolverAsync();
+            try
+            {
+                await _registros.EliminarAsync(registro);
+                await _navegacion.VolverAsync();
+            }
+            catch (Exception)
+            {
+                await _dialogos.MostrarAlertaAsync("No se pudo eliminar", "Inténtalo de nuevo en un momento.");
+            }
         }
 
         // ───────────── Limpiar ─────────────

@@ -1,4 +1,5 @@
-﻿using EcoTrack.Services;
+﻿using EcoTrack.Models;
+using EcoTrack.Services;
 using EcoTrack.Views;
 
 namespace EcoTrack
@@ -52,8 +53,14 @@ public static class Rutas
     public const string Login = "//login";
     public const string Inicio = "//inicio";
     public const string Actividades = "//actividades";
-    public const string Formulario = "formulario";
+    public const string Estadisticas = "//estadisticas";
+    public const string Logros = "//logros";
+    public const string Perfil = "//perfil";
 
-    /// <summary>Ruta del formulario en modo edición: lleva el Id del registro.</summary>
-    public static string FormularioEditar(Guid id) => $"{Formulario}?id={id}";
+    public const string Formulario = "formulario";
+    public const string Registro = "registro";
+
+    /// <summary>Ruta del formulario en modo edición. Lleva la categoría y el Id, porque cada entidad tiene su propia tabla.</summary>
+    public static string FormularioEditar(CategoriaEco categoria, int id) =>
+        $"{Formulario}?categoria={categoria}&id={id}";
 }
