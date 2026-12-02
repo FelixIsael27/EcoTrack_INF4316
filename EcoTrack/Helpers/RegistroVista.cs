@@ -11,7 +11,8 @@ namespace EcoTrack.Helpers
     /// Las filas del listado además traen sus acciones: tocar para editar y eliminar.
     /// </summary>
     public record RegistroVista(
-        Guid Id,
+        int Id,
+        CategoriaEco Categoria,
         string Titulo,
         string Subtitulo,
         string Impacto,
@@ -22,6 +23,7 @@ namespace EcoTrack.Helpers
     {
         public static RegistroVista Desde(RegistroEco r) => new(
             Id: r.Id,
+            Categoria: r.Categoria,
             Titulo: r.Descripcion,
             Subtitulo: $"{Formato.FechaRelativa(r.Fecha)} · {Formato.Numero(r.Cantidad)} {r.Unidad} · {r.Tipo}"
                        + (string.IsNullOrEmpty(r.FotoPath) ? "" : " · con foto"),
