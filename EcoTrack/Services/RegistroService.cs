@@ -1,62 +1,122 @@
-﻿using System;
+﻿using EcoTrack.Helpers;
+using EcoTrack.Models;
+using SQLite;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using EcoTrack.Models;
 
 namespace EcoTrack.Services
 {
-    /// <summary>Guarda los registros solo en memoria: se pierden al cerrar la app.</summary>
+    /// <summary>Registros guardados en SQLite con SQLiteAsyncConnection. Todos los métodos son asíncronos.</summary>
     public class RegistroService : IRegistroService
     {
-        private readonly List<RegistroEco> _registros = new();
+        private readonly IDatabaseService _bd;
+        private readonly IAuthService _auth;
+
+        public RegistroService(IDatabaseService bd, IAuthService auth)
+        {
+            _bd = bd;
+            _auth = auth;
+        }
 
         public event Action? RegistrosCambiaron;
 
+        private int UsuarioId => _auth.UsuarioActual?.Id ?? 0;
+
+        public Task InicializarAsync() => _bd.InicializarAsync();
+
         // ───── Crear ─────
 
-        public void Agregar(RegistroEco registro)
+        public async Task AgregarAsync(RegistroEco registro)
         {
             ArgumentNullException.ThrowIfNull(registro);
-            _registros.Add(registro);
+            var db = await _bd.ObtenerAsync();
+
+            registro.UsuarioId = UsuarioId;
+            registro.ActualizarClaveUnica();
+
+            try
+            {
+                await db.InsertAsync(registro);
+            }
+            catch (SQLiteException ex) when (ValorDuplicadoException.Es(ex))
+            {
+                throw new ValorDuplicadoException(MensajeDuplicado(registro), ex);
+            }
+
             RegistrosCambiaron?.Invoke();
         }
 
         // ───── Leer ─────
 
-        public IReadOnlyList<RegistroEco> ObtenerTodos() =>
-            _registros
+        public async Task<IReadOnlyList<RegistroEco>> ObtenerTodosAsync()
+        {
+            var db = await _bd.ObtenerAsync();
+            var usuarioId = UsuarioId;
+            var todos = new List<RegistroEco>();
+
+            // Cada entidad vive en su propia tabla: se leen las cuatro y se juntan
+            todos.AddRange(await db.Table<ActividadTransporte>().Where(r => r.UsuarioId == usuarioId).ToListAsync());
+            todos.AddRange(await db.Table<ConsumoElectrico>().Where(r => r.UsuarioId == usuarioId).ToListAsync());
+            todos.AddRange(await db.Table<RegistroReciclaje>().Where(r => r.UsuarioId == usuarioId).ToListAsync());
+            todos.AddRange(await db.Table<ConsumoAgua>().Where(r => r.UsuarioId == usuarioId).ToListAsync());
+
+            return todos
                 .OrderByDescending(r => r.Fecha)
                 .ThenByDescending(r => r.CreadoEn)
                 .ToList();
+        }
 
-        public IReadOnlyList<RegistroEco> ObtenerPorCategoria(CategoriaEco categoria) =>
-            ObtenerTodos().Where(r => r.Categoria == categoria).ToList();
+        public async Task<RegistroEco?> ObtenerPorIdAsync(CategoriaEco categoria, int id)
+        {
+            var db = await _bd.ObtenerAsync();
+            var usuarioId = UsuarioId;
 
-        public RegistroEco? ObtenerPorId(Guid id) =>
-            _registros.FirstOrDefault(r => r.Id == id);
+            switch (categoria)
+            {
+                case CategoriaEco.Transporte:
+                    return await db.Table<ActividadTransporte>().Where(r => r.Id == id && r.UsuarioId == usuarioId).FirstOrDefaultAsync();
+                case CategoriaEco.Energia:
+                    return await db.Table<ConsumoElectrico>().Where(r => r.Id == id && r.UsuarioId == usuarioId).FirstOrDefaultAsync();
+                case CategoriaEco.Residuos:
+                    return await db.Table<RegistroReciclaje>().Where(r => r.Id == id && r.UsuarioId == usuarioId).FirstOrDefaultAsync();
+                default:
+                    return await db.Table<ConsumoAgua>().Where(r => r.Id == id && r.UsuarioId == usuarioId).FirstOrDefaultAsync();
+            }
+        }
 
         // ───── Editar y eliminar ─────
 
-        /// <summary>Reemplaza el registro que tiene el mismo Id.</summary>
-        public void Actualizar(RegistroEco registro)
+        public async Task ActualizarAsync(RegistroEco registro)
         {
             ArgumentNullException.ThrowIfNull(registro);
+            var db = await _bd.ObtenerAsync();
 
-            var indice = _registros.FindIndex(r => r.Id == registro.Id);
-            if (indice < 0)
-                return;
+            registro.ActualizarClaveUnica();
 
-            _registros[indice] = registro;
+            try
+            {
+                await db.UpdateAsync(registro);
+            }
+            catch (SQLiteException ex) when (ValorDuplicadoException.Es(ex))
+            {
+                throw new ValorDuplicadoException(MensajeDuplicado(registro), ex);
+            }
+
             RegistrosCambiaron?.Invoke();
         }
 
-        public bool Eliminar(Guid id)
+        public async Task EliminarAsync(RegistroEco registro)
         {
-            var eliminado = _registros.RemoveAll(r => r.Id == id) > 0;
-            if (eliminado)
-                RegistrosCambiaron?.Invoke();
+            ArgumentNullException.ThrowIfNull(registro);
+            var db = await _bd.ObtenerAsync();
 
-            return eliminado;
+            await db.DeleteAsync(registro);
+            RegistrosCambiaron?.Invoke();
         }
+
+        private static string MensajeDuplicado(RegistroEco registro) =>
+            $"Ya registraste «{registro.Descripcion.Trim()}» el {registro.Fecha:dd/MM/yyyy} en {CategoriaUi.Nombre(registro.Categoria)}. " +
+            "Cambia el nombre o la fecha.";
     }
 }

@@ -10,16 +10,18 @@ namespace EcoTrack.Services
         /// <summary>Se dispara cuando se agrega, edita o elimina un registro, para que las pantallas se refresquen.</summary>
         event Action? RegistrosCambiaron;
 
-        // Crear
-        void Agregar(RegistroEco registro);
+        /// <summary>Inicializa la base de datos si todavía no lo estaba (la lista lo llama en OnAppearing).</summary>
+        Task InicializarAsync();
 
-        // Leer
-        IReadOnlyList<RegistroEco> ObtenerTodos();
-        IReadOnlyList<RegistroEco> ObtenerPorCategoria(CategoriaEco categoria);
-        RegistroEco? ObtenerPorId(Guid id);
+        // Crear
+        Task AgregarAsync(RegistroEco registro);
+
+        // Leer (siempre del usuario que tiene la sesión iniciada)
+        Task<IReadOnlyList<RegistroEco>> ObtenerTodosAsync();
+        Task<RegistroEco?> ObtenerPorIdAsync(CategoriaEco categoria, int id);
 
         // Editar y eliminar
-        void Actualizar(RegistroEco registro);
-        bool Eliminar(Guid id);
+        Task ActualizarAsync(RegistroEco registro);
+        Task EliminarAsync(RegistroEco registro);
     }
 }
