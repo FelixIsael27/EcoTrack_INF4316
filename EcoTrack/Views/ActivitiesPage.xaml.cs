@@ -30,17 +30,27 @@ public partial class ActivitiesPage : ContentPage
         };
 
         // Si se agrega, edita o elimina un registro, la lista se actualiza sola.
-        _registros.RegistrosCambiaron += Refrescar;
-        Refrescar();
+        _registros.RegistrosCambiaron += () =>
+            MainThread.BeginInvokeOnMainThread(async () => await RefrescarAsync());
     }
 
-    protected override void OnAppearing()
+    // INICIALIZACIÓN LAZY: la base de datos se crea aquí, la primera vez que aparece la lista
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
-        Refrescar();
+
+        try
+        {
+            await _registros.InicializarAsync();
+            await RefrescarAsync();
+        }
+        catch (Exception)
+        {
+            ResumenLabel.Text = "No se pudo abrir la base de datos.";
+        }
     }
 
-    private void Refrescar()
+    private async Task RefrescarAsync()
     {
         // Chip activo resaltado, los demás en estilo normal
         foreach (var (clave, chip) in _chips)
@@ -52,7 +62,7 @@ public partial class ActivitiesPage : ContentPage
         }
 
         // Filtro por categoría + búsqueda por texto
-        var todos = _registros.ObtenerTodos();
+        var todos = await _registros.ObtenerTodosAsync();
         IEnumerable<RegistroEco> datos = todos;
 
         if (Enum.TryParse<CategoriaEco>(_filtro, out var categoria))
@@ -80,13 +90,13 @@ public partial class ActivitiesPage : ContentPage
     private RegistroVista CrearFila(RegistroEco registro) =>
         RegistroVista.Desde(registro) with
         {
-            EditarCommand = new AsyncRelayCommand(() => EditarAsync(registro.Id)),
+            EditarCommand = new AsyncRelayCommand(() => EditarAsync(registro)),
             EliminarCommand = new AsyncRelayCommand(() => EliminarAsync(registro))
         };
 
     // Tocar la fila: abre el formulario en modo edición con el Id del registro
-    private Task EditarAsync(Guid id) =>
-        Shell.Current.GoToAsync(Rutas.FormularioEditar(id));
+    private Task EditarAsync(RegistroEco registro) =>
+        Shell.Current.GoToAsync(Rutas.FormularioEditar(registro.Categoria, registro.Id));
 
     // Botón de la fila: pide confirmación y elimina
     private async Task EliminarAsync(RegistroEco registro)
@@ -97,23 +107,32 @@ public partial class ActivitiesPage : ContentPage
             "Eliminar",
             "Cancelar");
 
-        if (confirmado)
-            _registros.Eliminar(registro.Id);   // el evento RegistrosCambiaron refresca la lista
+        if (!confirmado)
+            return;
+
+        try
+        {
+            await _registros.EliminarAsync(registro);   // el evento RegistrosCambiaron refresca la lista
+        }
+        catch (Exception)
+        {
+            await _dialogos.MostrarAlertaAsync("No se pudo eliminar", "Inténtalo de nuevo en un momento.");
+        }
     }
 
-    private void AlElegirFiltro(object? sender, TappedEventArgs e)
+    private async void AlElegirFiltro(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is string clave && _chips.ContainsKey(clave))
         {
             _filtro = clave;
-            Refrescar();
+            await RefrescarAsync();
         }
     }
 
-    private void AlBuscar(object? sender, TextChangedEventArgs e)
+    private async void AlBuscar(object? sender, TextChangedEventArgs e)
     {
         _texto = e.NewTextValue ?? string.Empty;
-        Refrescar();
+        await RefrescarAsync();
     }
 
     private void AlAbrirMenu(object? sender, EventArgs e)

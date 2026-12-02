@@ -160,22 +160,44 @@
                     </Border>
                 </Grid>
 
-                <!-- Consejo del día -->
-                <Border Grid.Row="3"
-                        Style="{StaticResource Tarjeta}"
-                        BackgroundColor="{AppThemeBinding Light={StaticResource HojaClara}, Dark=#18332A}"
-                        Stroke="{AppThemeBinding Light=#CBE3D5, Dark=#27392F}">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
-                        <Image Grid.Column="0"
-                               Source="marca.png"
-                               HeightRequest="30"
-                               VerticalOptions="Start" />
-                        <VerticalStackLayout Grid.Column="1" Spacing="4">
-                            <Label Text="Consejo de hoy" Style="{StaticResource Subtitulo}" />
-                            <Label x:Name="ConsejoLabel" />
+                <!-- Meta semanal, recomendaciones y consejo del día -->
+                <VerticalStackLayout Grid.Row="3" Spacing="22">
+
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="10">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <Label Text="Meta semanal" Style="{StaticResource Subtitulo}" />
+                                <Label x:Name="RachaLabel" Grid.Column="1" FontAttributes="Bold" VerticalOptions="Center" />
+                            </Grid>
+                            <ProgressBar x:Name="MetaBarra" ProgressColor="{StaticResource Hoja}" />
+                            <Label x:Name="MetaTexto" Style="{StaticResource Apoyo}" />
                         </VerticalStackLayout>
-                    </Grid>
-                </Border>
+                    </Border>
+
+                    <Border Style="{StaticResource Tarjeta}">
+                        <VerticalStackLayout Spacing="14">
+                            <Label Text="Para ti" Style="{StaticResource Subtitulo}" />
+                            <VerticalStackLayout x:Name="RecomendacionesLayout"
+                                                 Spacing="14"
+                                                 BindableLayout.ItemTemplate="{StaticResource RecomendacionTemplate}" />
+                        </VerticalStackLayout>
+                    </Border>
+
+                    <Border Style="{StaticResource Tarjeta}"
+                            BackgroundColor="{AppThemeBinding Light={StaticResource HojaClara}, Dark=#18332A}"
+                            Stroke="{AppThemeBinding Light=#CBE3D5, Dark=#27392F}">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                            <Image Grid.Column="0"
+                                   Source="marca.png"
+                                   HeightRequest="30"
+                                   VerticalOptions="Start" />
+                            <VerticalStackLayout Grid.Column="1" Spacing="4">
+                                <Label Text="Consejo de hoy" Style="{StaticResource Subtitulo}" />
+                                <Label x:Name="ConsejoLabel" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
 
                 <!-- Últimos registros -->
                 <Grid Grid.Row="4" ColumnDefinitions="*,Auto">
